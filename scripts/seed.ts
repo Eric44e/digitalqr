@@ -16,8 +16,8 @@ import MenuItem from "../models/MenuItem";
 import Order from "../models/Order";
 import Notification from "../models/Notification";
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://irakozealine304_db_user:283eKUty3l2eFgAS@digital.wr5aqcr.mongodb.net/";
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://irakozealine304_db_user:283eKUty3l2eFgAS@digital.wr5aqcr.mongodb.net/?appName=digital";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://digitalqr-ksj65egny-eric44es-projects.vercel.app";
 
 const MENU: Array<{
   name: string;

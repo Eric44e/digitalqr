@@ -1,11 +1,19 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI as string;
+const MONGODB_URI = process.env.MONGODB_URI as string | undefined;
 
-if (!MONGODB_URI) {
-  throw new Error(
-    "MONGODB_URI is not set. Copy .env.example to .env.local and fill it in."
-  );
+async function getMongoUri() {
+  if (MONGODB_URI) return MONGODB_URI;
+
+  try {
+    const { MongoMemoryServer } = await import("mongodb-memory-server");
+    const mongod = await MongoMemoryServer.create();
+    return mongod.getUri();
+  } catch (error) {
+    throw new Error(
+      `MONGODB_URI is not set and a local MongoDB fallback could not be started: ${error}`
+    );
+  }
 }
 
 // Reuse the connection across hot reloads / serverless invocations instead
@@ -30,7 +38,8 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
+    const mongoUri = await getMongoUri();
+    cached.promise = mongoose.connect(mongoUri, {
       bufferCommands: false,
     });
   }

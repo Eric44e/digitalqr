@@ -8,8 +8,23 @@ const createTableSchema = z.object({
   restaurantId: z.string().min(1),
   tableNumber: z.string().min(1),
   seats: z.number().int().positive().optional(),
-  appUrl: z.string().url(),
+  appUrl: z.string().url().optional(),
 });
+
+function resolveBaseUrl(req: Request, providedUrl?: string | null) {
+  if (providedUrl) return providedUrl;
+
+  const origin = req.headers.get("origin");
+  if (origin) return origin;
+
+  const forwardedProto = req.headers.get("x-forwarded-proto");
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  if (forwardedProto && forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return process.env.NEXT_PUBLIC_APP_URL ?? "https://digitalqr-ksj65egny-eric44es-projects.vercel.app";
+}
 
 export async function GET(req: Request) {
   try {
@@ -31,9 +46,10 @@ export async function POST(req: Request) {
   try {
     await connectDB();
     const body = createTableSchema.parse(await req.json());
-    const gg="https://digitalqr-u22i.vercel.app";
+
+    const baseUrl = resolveBaseUrl(req, body.appUrl);
     const tableId = new mongoose.Types.ObjectId();
-    const qrCode = `${gg}/menu/${body.restaurantId}/table/${tableId.toString()}`;
+    const qrCode = `${baseUrl}/menu/${body.restaurantId}/table/${tableId.toString()}`;
 
     const table = await Table.create({
       _id: tableId,

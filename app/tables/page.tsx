@@ -8,6 +8,7 @@ import { ArrowLeft, Plus, Download, Printer, Users, Trash2 } from "lucide-react"
 import { ErrorState } from "@/components/shared/ErrorState";
 
 const RESTAURANT_ID = process.env.NEXT_PUBLIC_DEMO_RESTAURANT_ID ?? "";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://digitalqr-ksj65egny-eric44es-projects.vercel.app";
 
 type TableDTO = {
   _id: string;
@@ -184,7 +185,7 @@ export default function TablesPage() {
         body: JSON.stringify({
           restaurantId: RESTAURANT_ID,
           tableNumber: newNumber.trim(),
-          appUrl: window.location.origin,
+          appUrl: window.location.origin || APP_URL,
         }),
       });
       const data = await res.json();

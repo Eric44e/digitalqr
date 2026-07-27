@@ -38,8 +38,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (body.tableNumber) table.tableNumber = body.tableNumber;
     if (body.status) table.status = body.status;
     if (body.seats) table.seats = body.seats;
-    if (body.regenerateQr && body.appUrl) {
-      table.qrCode = `${body.appUrl}/menu/${table.restaurantId.toString()}/table/${table._id.toString()}`;
+    if (body.regenerateQr) {
+      const baseUrl = body.appUrl ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://digitalqr-ksj65egny-eric44es-projects.vercel.app";
+      table.qrCode = `${baseUrl}/menu/${table.restaurantId.toString()}/table/${table._id.toString()}`;
     }
 
     await table.save();
