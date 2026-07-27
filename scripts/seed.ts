@@ -16,7 +16,7 @@ import MenuItem from "../models/MenuItem";
 import Order from "../models/Order";
 import Notification from "../models/Notification";
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/tablefare";
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://irakozealine304_db_user:283eKUty3l2eFgAS@digital.wr5aqcr.mongodb.net/?appName=digital";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 const MENU: Array<{
