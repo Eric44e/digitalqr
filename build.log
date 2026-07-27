@@ -1,0 +1,57 @@
+
+> tablefare@1.0.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+  - Environments: .env.local, .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/9) ...
+   Generating static pages (2/9) 
+GET /api/notifications failed B [Error]: Dynamic server usage: Route /api/notifications couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
+    at V (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:21778)
+    at Object.get (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:29465)
+    at d (C:\Users\user\Downloads\tablefare\tablefare\.next\server\app\api\notifications\route.js:1:610)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:38411
+    at async e_.execute (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:27880)
+    at async e_.handle (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:39943)
+    at async exportAppRoute (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\export\routes\app-route.js:77:26)
+    at async exportPageImpl (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\export\worker.js:175:20)
+    at async Span.traceAsyncFn (C:\Users\user\Downloads\tablefare\tablefare\node_modules\next\dist\trace\trace.js:154:20) {
+  description: "Route /api/notifications couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+   Generating static pages (4/9) 
+   Generating static pages (6/9) 
+ ✓ Generating static pages (9/9)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                               Size     First Load JS
+┌ ○ /                                     294 B          96.2 kB
+├ ○ /_not-found                           873 B          88.1 kB
+├ ƒ /api/menu/[restaurantId]              0 B                0 B
+├ ƒ /api/notifications                    0 B                0 B
+├ ƒ /api/orders                           0 B                0 B
+├ ƒ /api/orders/[id]                      0 B                0 B
+├ ƒ /api/orders/[id]/pay                  0 B                0 B
+├ ƒ /api/restaurants/[slug]               0 B                0 B
+├ ƒ /api/restaurants/id/[id]              0 B                0 B
+├ ƒ /api/tables                           0 B                0 B
+├ ƒ /api/tables/[id]                      0 B                0 B
+├ ○ /dashboard                            6.57 kB         159 kB
+├ ƒ /menu/[restaurantId]/table/[tableId]  14.5 kB         158 kB
+└ ○ /tables                               12 kB           144 kB
++ First Load JS shared by all             87.3 kB
+  ├ chunks/117-4f5b424f20efdcae.js        31.7 kB
+  ├ chunks/fd9d1056-b11b2651f33aae7f.js   53.6 kB
+  └ other shared chunks (total)           1.89 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
