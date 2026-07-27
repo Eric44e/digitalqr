@@ -31,9 +31,9 @@ export async function POST(req: Request) {
   try {
     await connectDB();
     const body = createTableSchema.parse(await req.json());
-
+    const gg="https://digitalqr-u22i.vercel.app";
     const tableId = new mongoose.Types.ObjectId();
-    const qrCode = `${body.appUrl}/menu/${body.restaurantId}/table/${tableId.toString()}`;
+    const qrCode = `${gg}/menu/${body.restaurantId}/table/${tableId.toString()}`;
 
     const table = await Table.create({
       _id: tableId,
