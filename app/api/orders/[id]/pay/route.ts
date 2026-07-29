@@ -54,14 +54,15 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       emitToTable(restaurantId, tableId, "payment:confirmed", { order });
 
       if (order.guestSessionId) {
-        await GuestSession.updateOne(
-          { _id: order.guestSessionId },
-          {
-            status: "completed",
-            completedAt: new Date(),
-            lastSeenAt: new Date(),
-          }
-        );
+        const guestSession = await GuestSession.findById(order.guestSessionId);
+        if (guestSession) {
+          guestSession.status = "expired";
+          guestSession.completedAt = new Date();
+          guestSession.lastSeenAt = new Date();
+          guestSession.expiresAt = new Date();
+          await guestSession.save();
+          await GuestSession.deleteOne({ _id: order.guestSessionId });
+        }
       }
 
       await Notification.create({

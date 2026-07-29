@@ -15,54 +15,62 @@ function getSocket() {
 /** Joins the staff dashboard room for a restaurant and returns the live socket. */
 export function useRestaurantSocket(restaurantId: string | undefined) {
   const socketRef = useRef<Socket | null>(null);
+  const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     if (!restaurantId) return;
-    const socket = getSocket();
-    socketRef.current = socket;
+    const nextSocket = getSocket();
+    socketRef.current = nextSocket;
+    setSocket(nextSocket);
 
     const join = () => {
-      socket.emit("join:restaurant", restaurantId);
+      nextSocket.emit("join:restaurant", restaurantId);
       setConnected(true);
     };
+    const handleDisconnect = () => setConnected(false);
 
-    if (socket.connected) join();
-    socket.on("connect", join);
-    socket.on("disconnect", () => setConnected(false));
+    if (nextSocket.connected) join();
+    nextSocket.on("connect", join);
+    nextSocket.on("disconnect", handleDisconnect);
 
     return () => {
-      socket.off("connect", join);
+      nextSocket.off("connect", join);
+      nextSocket.off("disconnect", handleDisconnect);
     };
   }, [restaurantId]);
 
-  return { socket: socketRef.current, connected };
+  return { socket, connected };
 }
 
 /** Joins a single table's room so a customer only hears about their own order. */
 export function useTableSocket(restaurantId: string | undefined, tableId: string | undefined) {
   const socketRef = useRef<Socket | null>(null);
+  const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     if (!restaurantId || !tableId) return;
-    const socket = getSocket();
-    socketRef.current = socket;
+    const nextSocket = getSocket();
+    socketRef.current = nextSocket;
+    setSocket(nextSocket);
 
     const join = () => {
-      socket.emit("join:table", { restaurantId, tableId });
+      nextSocket.emit("join:table", { restaurantId, tableId });
       setConnected(true);
     };
+    const handleDisconnect = () => setConnected(false);
 
-    if (socket.connected) join();
-    socket.on("connect", join);
-    socket.on("disconnect", () => setConnected(false));
+    if (nextSocket.connected) join();
+    nextSocket.on("connect", join);
+    nextSocket.on("disconnect", handleDisconnect);
 
     return () => {
-      socket.emit("leave:table", { restaurantId, tableId });
-      socket.off("connect", join);
+      nextSocket.emit("leave:table", { restaurantId, tableId });
+      nextSocket.off("connect", join);
+      nextSocket.off("disconnect", handleDisconnect);
     };
   }, [restaurantId, tableId]);
 
-  return { socket: socketRef.current, connected };
+  return { socket, connected };
 }

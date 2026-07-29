@@ -183,6 +183,13 @@ function CustomerApp({ restaurantId, tableId }: { restaurantId: string; tableId:
     if (!res.ok) return false;
     const data = await res.json();
     setOrder(data.order);
+
+    if (data.success && typeof window !== "undefined") {
+      const storageKey = `tablefare-guest:${restaurantId}:${tableId}`;
+      window.localStorage.removeItem(storageKey);
+      setGuestSession(null);
+    }
+
     return Boolean(data.success);
   };
 
