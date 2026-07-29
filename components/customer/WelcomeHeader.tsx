@@ -1,18 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Search, UtensilsCrossed } from "lucide-react";
+import { Clock3, Search, Sparkles, UtensilsCrossed } from "lucide-react";
 
 export function WelcomeHeader({
   restaurantName,
   tableNumber,
   search,
   onSearchChange,
+  guestSession,
 }: {
   restaurantName: string;
   tableNumber: string;
   search: string;
   onSearchChange: (v: string) => void;
+  guestSession?: { token: string; expiresAt: string; status: string; orderIds?: string[] } | null;
 }) {
   return (
     <div className="bg-ink-800 text-cream rounded-b-xl3 px-5 pt-8 pb-6 shadow-lifted">
@@ -62,6 +64,35 @@ export function WelcomeHeader({
           className="bg-transparent outline-none placeholder:text-ink-300 text-cream w-full text-sm"
         />
       </motion.div>
+
+      {guestSession && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25, duration: 0.4 }}
+          className="mt-4 rounded-2xl border border-saffron-300/30 bg-saffron-100/10 p-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-saffron-300">
+                <Sparkles size={12} />
+                <span>Temporary guest access</span>
+              </div>
+              <p className="mt-1 text-sm font-semibold text-cream">{guestSession.token}</p>
+              <p className="mt-1 text-xs text-ink-200">
+                Live order tracking stays with this session until payment is complete.
+              </p>
+            </div>
+            <div className="rounded-full bg-ink-700/70 px-3 py-1 text-[11px] font-semibold text-saffron-300">
+              {guestSession.orderIds?.length ? `${guestSession.orderIds.length} linked orders` : "Single visit"}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-ink-200">
+            <Clock3 size={14} />
+            <span>Expires when your payment is finished.</span>
+          </div>
+        </motion.div>
+      )}
     </div>
   );
 }

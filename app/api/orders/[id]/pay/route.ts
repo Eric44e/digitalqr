@@ -3,6 +3,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
 import Notification from "@/models/Notification";
+import GuestSession from "@/models/GuestSession";
 import { emitToRestaurant, emitToTable } from "@/lib/socket";
 import { charge, type PaymentProvider } from "@/lib/payments";
 
@@ -51,6 +52,18 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
     if (result.success) {
       emitToTable(restaurantId, tableId, "payment:confirmed", { order });
+
+      if (order.guestSessionId) {
+        await GuestSession.updateOne(
+          { _id: order.guestSessionId },
+          {
+            status: "completed",
+            completedAt: new Date(),
+            lastSeenAt: new Date(),
+          }
+        );
+      }
+
       await Notification.create({
         restaurantId,
         type: "payment_confirmed",

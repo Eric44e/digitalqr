@@ -5,6 +5,7 @@ import Order from "@/models/Order";
 import MenuItem from "@/models/MenuItem";
 import Table from "@/models/Table";
 import Notification from "@/models/Notification";
+import GuestSession from "@/models/GuestSession";
 import { emitToRestaurant } from "@/lib/socket";
 import { generateOrderNumber } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ const createOrderSchema = z.object({
     .min(1),
   specialInstructions: z.string().optional(),
   serviceFeePercent: z.number().min(0).max(100).default(5),
+  guestToken: z.string().optional(),
 });
 
 export async function GET(req: Request) {
@@ -31,6 +33,7 @@ export async function GET(req: Request) {
     const restaurantId = searchParams.get("restaurantId");
     const tableId = searchParams.get("tableId");
     const status = searchParams.get("status");
+    const guestSessionId = searchParams.get("guestSessionId");
 
     if (!restaurantId) {
       return NextResponse.json({ error: "restaurantId is required." }, { status: 400 });
@@ -39,6 +42,7 @@ export async function GET(req: Request) {
     const query: Record<string, unknown> = { restaurantId };
     if (tableId) query.tableId = tableId;
     if (status) query.status = status;
+    if (guestSessionId) query.guestSessionId = guestSessionId;
 
     const orders = await Order.find(query).sort({ createdAt: -1 }).limit(200).lean();
     return NextResponse.json({ orders });
@@ -85,6 +89,21 @@ export async function POST(req: Request) {
 
     const orderCount = await Order.countDocuments({ restaurantId: body.restaurantId });
 
+    let guestSessionId: unknown = undefined;
+    if (body.guestToken) {
+      const guestSession = await GuestSession.findOne({
+        token: body.guestToken,
+        restaurantId: body.restaurantId,
+        tableId: body.tableId,
+        status: "active",
+      });
+      if (guestSession) {
+        guestSessionId = guestSession._id;
+        guestSession.lastSeenAt = new Date();
+        await guestSession.save();
+      }
+    }
+
     const order = await Order.create({
       orderNumber: generateOrderNumber(orderCount + 1),
       restaurantId: body.restaurantId,
@@ -97,9 +116,22 @@ export async function POST(req: Request) {
       specialInstructions: body.specialInstructions,
       status: "received",
       paymentStatus: "unpaid",
+      guestSessionId,
     });
 
     await Table.findByIdAndUpdate(body.tableId, { status: "occupied" });
+
+    if (body.guestToken) {
+      const guestSession = await GuestSession.findOne({ token: body.guestToken, restaurantId: body.restaurantId, tableId: body.tableId, status: "active" });
+      if (guestSession) {
+        const existingOrderIds = (guestSession.orderIds ?? []) as unknown[];
+        if (!existingOrderIds.some((id: unknown) => String(id) === order._id.toString())) {
+          guestSession.orderIds = [...existingOrderIds, order._id];
+        }
+        guestSession.lastSeenAt = new Date();
+        await guestSession.save();
+      }
+    }
 
     await Notification.create({
       restaurantId: body.restaurantId,

@@ -32,6 +32,7 @@ function CustomerApp({ restaurantId, tableId }: { restaurantId: string; tableId:
   const [instructions, setInstructions] = useState("");
   const [screen, setScreen] = useState<Screen>("menu");
   const [order, setOrder] = useState<any>(null);
+  const [guestSession, setGuestSession] = useState<{ token: string; expiresAt: string; status: string; orderIds?: string[] } | null>(null);
 
   const cart = useCart();
   const { socket } = useTableSocket(restaurantId, tableId);
@@ -69,8 +70,51 @@ function CustomerApp({ restaurantId, tableId }: { restaurantId: string; tableId:
     }
   };
 
+  const ensureGuestSession = async () => {
+    if (typeof window === "undefined") return;
+    const storageKey = `tablefare-guest:${restaurantId}:${tableId}`;
+    const cachedToken = window.localStorage.getItem(storageKey);
+
+    try {
+      if (cachedToken) {
+        const res = await fetch(`/api/guest-session?token=${encodeURIComponent(cachedToken)}`);
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload.session) {
+            setGuestSession(payload.session);
+            const ordersRes = await fetch(`/api/orders?restaurantId=${encodeURIComponent(restaurantId)}&guestSessionId=${payload.session._id}`);
+            if (ordersRes.ok) {
+              const ordersPayload = await ordersRes.json();
+              const latestOrder = ordersPayload.orders?.[0];
+              if (latestOrder) {
+                setOrder(latestOrder);
+                setScreen("pipeline");
+              }
+            }
+            return;
+          }
+        }
+      }
+
+      const res = await fetch("/api/guest-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ restaurantId, tableId, ttlMinutes: 180 }),
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload.session?.token) {
+        window.localStorage.setItem(storageKey, payload.session.token);
+        setGuestSession(payload.session);
+      }
+    } catch {
+      // Ignore guest-session bootstrap failures; users can still browse the menu.
+    }
+  };
+
   useEffect(() => {
     load();
+    ensureGuestSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId, tableId]);
 
@@ -116,6 +160,7 @@ function CustomerApp({ restaurantId, tableId }: { restaurantId: string; tableId:
           })),
           specialInstructions: instructions || undefined,
           serviceFeePercent: feePercent,
+          guestToken: guestSession?.token,
         }),
       });
       if (!res.ok) throw new Error();
@@ -155,6 +200,7 @@ function CustomerApp({ restaurantId, tableId }: { restaurantId: string; tableId:
               tableNumber={table?.tableNumber ?? "—"}
               search={search}
               onSearchChange={setSearch}
+              guestSession={guestSession}
             />
             <div className="px-4 pt-4">
               {!loading && categories.length > 1 && (

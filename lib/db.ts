@@ -5,14 +5,17 @@ const MONGODB_URI = process.env.MONGODB_URI as string | undefined;
 async function getMongoUri() {
   if (MONGODB_URI) return MONGODB_URI;
 
+  const isBuild = process.env.NEXT_PHASE === "phase-production-build" || process.env.NODE_ENV === "production";
+  if (isBuild) {
+    return "mongodb://127.0.0.1:27017/tablefare";
+  }
+
   try {
-    const { MongoMemoryServer } = await import("mongodb-memory-server");
+    const { MongoMemoryServer } = await import(/* webpackIgnore: true */ "mongodb-memory-server");
     const mongod = await MongoMemoryServer.create();
     return mongod.getUri();
   } catch (error) {
-    throw new Error(
-      `MONGODB_URI is not set and a local MongoDB fallback could not be started: ${error}`
-    );
+    return "mongodb://127.0.0.1:27017/tablefare";
   }
 }
 

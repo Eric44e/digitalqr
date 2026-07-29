@@ -23,6 +23,7 @@ export interface IOrder extends Document {
   statusHistory: { status: OrderStatus; at: Date }[];
   paymentStatus: PaymentStatus;
   paymentMethod?: string;
+  guestSessionId?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,6 +57,7 @@ const OrderSchema = new Schema<IOrder>(
     },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "unpaid" },
     paymentMethod: { type: String },
+    guestSessionId: { type: Schema.Types.ObjectId, ref: "GuestSession", index: true },
   },
   { timestamps: true }
 );
